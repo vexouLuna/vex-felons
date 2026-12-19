@@ -1,8 +1,8 @@
-# vex-cats
+# vex-felons
 
 <!-- conventions:begin: synced from vexouLuna/conventions; edit it there, then run `conventions sync` -->
-[![CI](https://github.com/vexouLuna/vex-cats/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vexouLuna/vex-cats/actions/workflows/ci.yml?query=branch%3Amain)
-[![publish](https://github.com/vexouLuna/vex-cats/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/vexouLuna/vex-cats/actions/workflows/publish.yml?query=branch%3Amain)
+[![CI](https://github.com/vexouLuna/vex-felons/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vexouLuna/vex-felons/actions/workflows/ci.yml?query=branch%3Amain)
+[![publish](https://github.com/vexouLuna/vex-felons/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/vexouLuna/vex-felons/actions/workflows/publish.yml?query=branch%3Amain)
 [![conventions v4.3.0](https://img.shields.io/badge/conventions-v4.3.0-blue)](https://github.com/vexouLuna/conventions/tree/v4.3.0)
 <!-- conventions:end -->
 

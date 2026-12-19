@@ -1,6 +1,6 @@
 @.conventions/CLAUDE.md
 
-# vex-cats
+# vex-felons
 
 The cat pictures site, over vex-gallery (photos, cats) and vex-auth (sign-in, likes, comments).
 
