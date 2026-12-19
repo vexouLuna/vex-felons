@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import PhotoAlbum from '@/components/PhotoAlbum.vue'
 import { readQuery, VIEWS, writeQuery, type View } from '@/lib/album'
 import { changes, listCats } from '@/lib/api'
-import { social } from '@/lib/session'
+import { social } from '@/lib/access'
 
 defineOptions({ name: 'AlbumPage' })
 const route = useRoute()

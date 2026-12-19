@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// The owner's dialog for a cat: a new one, or `cat` to change it.
+// The dialog for a cat: a new one, or `cat` to change it.
 import { VxButton, VxCallout, VxConfirm, VxDialog, VxField, VxInput, VxTextarea } from '@vex/ui'
 import { ref, watch } from 'vue'
+import { can } from '@/lib/access'
 import { addCat, deleteCat, editCat, type Cat } from '@/lib/api'
 
 const props = defineProps<{ cat?: Cat }>()
@@ -80,7 +81,7 @@ async function remove() {
       <VxButton v-if="cat?.portrait_id" :pressed="newest" @click="newest = !newest">Use the newest photo as portrait</VxButton>
     </form>
     <template #actions="{ close }">
-      <VxButton v-if="cat" class="delete" variant="danger" :disabled="busy" @click="confirming = true">Delete</VxButton>
+      <VxButton v-if="cat && can.owner" class="delete" variant="danger" :disabled="busy" @click="confirming = true">Delete</VxButton>
       <VxButton :disabled="busy" @click="close">Cancel</VxButton>
       <VxButton type="submit" form="cat-form" variant="primary" :loading="busy">Save</VxButton>
     </template>

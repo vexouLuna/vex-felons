@@ -19,6 +19,7 @@ const router = createRouter({
     { path: '/cats', name: 'cats', meta: { title: 'The cats' }, component: () => import('./pages/CatsPage.vue') },
     { path: '/cats/:slug', name: 'cat', meta: { title: 'Cat' }, component: () => import('./pages/CatPage.vue'), props: true },
     { path: '/upload', name: 'upload', meta: { title: 'Upload' }, component: () => import('./pages/UploadPage.vue') },
+    { path: '/manage', name: 'manage', meta: { title: 'Manage' }, component: () => import('./pages/ManagePage.vue') },
     { path: '/:pathMatch(.*)*', meta: { title: 'Not found' }, component: () => import('./pages/NotFoundPage.vue') },
   ],
   scrollBehavior: (to, from, saved) => saved ?? (to.path !== from.path ? { top: 0 } : undefined),

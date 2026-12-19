@@ -1,14 +1,15 @@
 <script setup lang="ts">
-// The owner's upload page: many photos at once, described together and then one by one where they differ.
-import { VxButton, VxCallout, VxConfirm, VxDateInput, VxEmptyState, VxField, VxFileDrop, VxPageHead, VxProgress, VxSpinner, VxTextarea } from '@vex/ui'
+// The upload page: many photos at once, described together and then one by one where they differ.
+import { VxButton, VxCallout, VxConfirm, VxDateInput, VxField, VxFileDrop, VxPageHead, VxProgress, VxSpinner, VxTextarea } from '@vex/ui'
 import { isoDate, useResource, useToast } from '@vex/ui/utils'
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { onBeforeRouteLeave, useRouter, type RouteLocationNormalized } from 'vue-router'
+import AccessGate from '@/components/AccessGate.vue'
 import CatEditor from '@/components/CatEditor.vue'
 import CatPicker from '@/components/CatPicker.vue'
+import { can } from '@/lib/access'
 import { listCats, uploadPhoto, type Cat } from '@/lib/api'
 import { aboutOf, sendAll, type About, type Item } from '@/lib/batch'
-import { account, isOwner } from '@/lib/session'
 
 const ACCEPT = 'image/jpeg,image/png,image/webp'
 const MB = 1024 * 1024
@@ -78,15 +79,8 @@ onBeforeUnmount(() => {
 
 <template>
   <VxPageHead title="Upload" />
-  <div v-if="!account.ready.value" class="row"><VxSpinner /></div>
-  <VxEmptyState v-else-if="!account.user.value" title="Signed out" text="Sign in to upload photos.">
-    <template #actions><VxButton variant="primary" :disabled="!account.enabled" @click="account.signIn()">Sign in with Twitch</VxButton></template>
-  </VxEmptyState>
-  <VxEmptyState v-else-if="!isOwner" title="Only the owner can upload" text="You can like and comment on every photo.">
-    <template #actions><VxButton to="/" variant="primary">All photos</VxButton></template>
-  </VxEmptyState>
-
-  <form v-else class="stack" @submit.prevent="send">
+  <AccessGate what="upload" to="to upload photos">
+  <form class="stack" @submit.prevent="send">
     <VxFileDrop :accept="ACCEPT" multiple label="Drop photos here, or click to choose" help="JPEG, PNG or WebP, up to 40 MB each. Location and other hidden data are removed." :disabled="sending" @files="add" @rejected="refuse" />
 
     <template v-if="items.length">
@@ -101,7 +95,7 @@ onBeforeUnmount(() => {
           <VxField v-slot="{ id }" label="Cats">
             <div class="row with">
               <CatPicker :id="id" v-model="batch.cats" class="grow" :cats="cats.data.value ?? []" :disabled="sending" />
-              <VxButton :disabled="sending" @click="adding = true">New cat</VxButton>
+              <VxButton v-if="can.cats" :disabled="sending" @click="adding = true">New cat</VxButton>
             </div>
           </VxField>
           <VxField v-slot="{ id }" label="Date" help="Left empty: the day each photo was taken">
@@ -153,7 +147,8 @@ onBeforeUnmount(() => {
       </div>
     </template>
   </form>
-  <CatEditor v-if="isOwner" v-model:open="adding" @saved="added" />
+  </AccessGate>
+  <CatEditor v-if="can.cats" v-model:open="adding" @saved="added" />
   <VxConfirm :open="!!leaving" title="Leave without uploading?" confirm-label="Leave" @update:open="leaving = null" @confirm="leave">
     {{ left.length === 1 ? 'One photo is' : `${left.length} photos are` }} not uploaded yet.
   </VxConfirm>
