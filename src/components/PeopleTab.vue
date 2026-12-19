@@ -3,11 +3,16 @@
 import { timeAgo } from '@vex/platform-web'
 import { VxButton, VxCallout, VxChip, VxDialog, VxField, VxInput, VxLoadState, VxSwitch, VxTable } from '@vex/ui'
 import { useResource } from '@vex/ui/utils'
-import { ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { can } from '@/lib/access'
-import { ANYONE, findTwitchUser, listPeople, savePerson, type Person, type PersonEdit } from '@/lib/api'
+import { ANYONE, currentLogin, findTwitchUser, listPeople, savePerson, type Person, type PersonEdit } from '@/lib/api'
 
 const { data: people, error, reload } = useResource(listPeople)
+const logins = reactive(new Map<string, string>())
+watch(people, (list) => {
+  for (const { id } of list ?? []) currentLogin(id).then((login) => login && logins.set(id, login), () => {}) // the kept name stays
+})
+const nameOf = (p: Person) => logins.get(p.id) ?? p.login
 const columns = [
   { key: 'login', label: 'Who' },
   { key: 'may', label: 'May' },
@@ -24,7 +29,7 @@ const failed = ref('')
 function edit(person?: Person) {
   id.value = person?.id ?? ''
   // A moderator can only add someone to block them.
-  form.value = person ? { ...person } : { login: '', ...ANYONE, comment: can.value.owner }
+  form.value = person ? { ...person, login: nameOf(person) } : { login: '', ...ANYONE, comment: can.value.owner }
   failed.value = ''
   open.value = true
 }
@@ -61,7 +66,7 @@ async function save() {
     <VxLoadState :data="people" :error="error" :stale="!!people" :loading="!people" error-title="Couldn't load the people" @retry="reload">
       <template #default="{ data }">
         <VxTable :columns="columns" :rows="data" row-key="id" label="People" empty="Nobody yet.">
-          <template #cell-login="{ row }"><a :href="`https://www.twitch.tv/${row.login}`" target="_blank" rel="noopener">{{ row.login }}</a></template>
+          <template #cell-login="{ row }"><a :href="`https://www.twitch.tv/${nameOf(row)}`" target="_blank" rel="noopener" :title="`Twitch id ${row.id}`">{{ nameOf(row) }}</a></template>
           <template #cell-may="{ row }">
             <span class="row">
               <VxChip v-for="m in may(row)" :key="m" tone="accent">{{ m }}</VxChip>
@@ -69,7 +74,7 @@ async function save() {
             </span>
           </template>
           <template #cell-updated_at="{ row }">{{ timeAgo(row.updated_at) }}</template>
-          <template #cell-edit="{ row }"><VxButton v-if="can.owner || !row.moderate" size="sm" :aria-label="`Edit ${row.login}`" @click="edit(row)">Edit</VxButton></template>
+          <template #cell-edit="{ row }"><VxButton v-if="can.owner || !row.moderate" size="sm" :aria-label="`Edit ${nameOf(row)}`" @click="edit(row)">Edit</VxButton></template>
         </VxTable>
       </template>
     </VxLoadState>
