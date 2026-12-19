@@ -242,4 +242,6 @@ export const removeComment = (id: number) => call<void>(`/comments/${id}`, { met
 
 // doomtp-bot's public Twitch profiles.
 const lookup = twitchUserLookup('https://dtp.vexoul.net/api/v2/twitch/users')
+/** Someone's name as it is now: people are kept by id, and a name can change. */
+export const currentLogin = async (id: string) => (await lookup({ id }))?.login
 export const findTwitchUser = (login: string) => lookup({ login: login.trim().replace(/^@/, '').toLowerCase() })

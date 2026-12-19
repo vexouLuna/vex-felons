@@ -3,8 +3,8 @@ import { VxButton, VxLoadState, VxPageHead, VxSkeleton } from '@vex/ui'
 import { useResource } from '@vex/ui/utils'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import CatCard from '@/components/CatCard.vue'
 import CatEditor from '@/components/CatEditor.vue'
-import CatPortrait from '@/components/CatPortrait.vue'
 import { listCats } from '@/lib/api'
 import { can } from '@/lib/access'
 
@@ -22,11 +22,7 @@ const adding = ref(false)
     <template #default="{ data }">
       <ul class="cats" role="list">
         <li v-for="c in data" :key="c.id">
-          <RouterLink :to="`/cats/${c.slug}`" class="cat vx-panel">
-            <CatPortrait :cat="c" />
-            <span class="name">{{ c.name }}</span>
-            <span class="vx-muted small">{{ [c.age, `${c.photos} ${c.photos === 1 ? 'photo' : 'photos'}`].filter(Boolean).join(' · ') }}</span>
-          </RouterLink>
+          <CatCard :cat="c" />
         </li>
       </ul>
     </template>
@@ -36,8 +32,4 @@ const adding = ref(false)
 
 <style scoped>
 .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.cat { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 12px; color: inherit; text-decoration: none; }
-.cat:hover { background-color: var(--vx-hover); }
-.name { margin-top: 6px; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
-.small { font-size: var(--vx-text-sm); }
 </style>
