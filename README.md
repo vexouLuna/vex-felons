@@ -11,7 +11,7 @@ shared Twitch sign-in). Vue and Vite, with the shared design from [vex-ui](https
 
 The site is static. Its data comes from two services:
 
-- **vex-gallery**, on the site's own address: photos, cats, uploads (`/api`, `/photos`).
+- **vex-gallery**, on the site's own address: photos, cats, uploads (`/api`, `/photos`), and who may do what.
 - **[vex-auth](https://github.com/vexouLuna/vex-auth)**: sign-in, likes and comments, under the site name `cats`.
 
 ## Pages
@@ -21,10 +21,11 @@ The site is static. Its data comes from two services:
 | `/` | The album. `?sort=` and `?cat=` (repeated) are the view, so a view can be linked |
 | `/p/<id>` | One photo, with its comments. ← and → go through the photos by day |
 | `/cats`, `/cats/<slug>` | The cats, and one cat with its age, description and photos |
-| `/upload` | The owner's: many photos at once, described together and then one by one |
+| `/upload` | Many photos at once, described together and then one by one |
+| `/manage` | Who may upload, add cats, moderate and comment; every comment; and, for the owner, the audit log |
 
-The owner also gets Edit buttons on photos and cats. Who sees them is `VITE_OWNER_IDS`; who may really use them is
-vex-gallery's own list.
+vex-gallery says what the signed-in user may do (`/api/v2/access/<id>`), which decides the buttons they see, and checks
+it again on every change.
 
 ## Developing
 

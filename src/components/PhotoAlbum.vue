@@ -5,7 +5,8 @@ import { useToast } from '@vex/ui/utils'
 import { computed, onActivated, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { byMonth, type View } from '@/lib/album'
 import { changes, listPhotos, type Photo } from '@/lib/api'
-import { account, likes, social } from '@/lib/session'
+import { social } from '@/lib/access'
+import { account, likes } from '@/lib/session'
 import PhotoCard from './PhotoCard.vue'
 
 const props = defineProps<{ view: View; cats: string[] }>()

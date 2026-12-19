@@ -1,4 +1,5 @@
 // vex-gallery's JSON, in its own field names.
+import { twitchUserLookup } from '@vex/platform-web/chat'
 import { ref } from 'vue'
 import { account } from './session'
 
@@ -26,7 +27,10 @@ export interface Photo extends Picture {
   /** Null while vex-gallery can't reach vex-auth. */
   likes: number | null
   comments: number | null
+  /** When it was uploaded, ISO 8601. */
   created_at: string
+  /** Who uploaded it; null until vex-gallery knows their name. */
+  added_by: { id: string; login: string; display_name: string } | null
 }
 
 export interface PhotoDetail extends Photo {
@@ -69,6 +73,30 @@ export interface CatEdit {
   portrait_id?: number | null
 }
 
+/** What someone may do here. */
+export interface Access {
+  upload: boolean
+  cats: boolean
+  moderate: boolean
+  owner: boolean
+}
+
+export interface PersonEdit {
+  login: string
+  upload: boolean
+  cats: boolean
+  moderate: boolean
+  comment: boolean
+}
+
+export interface Person extends PersonEdit {
+  id: string
+  updated_at: string
+}
+
+/** What someone who isn't on the people list may do. */
+export const ANYONE = { upload: false, cats: false, moderate: false, comment: true }
+
 /** A refusal; `message` is for people. */
 export class ApiError extends Error {
   constructor(
@@ -94,12 +122,12 @@ async function problem(res: Response): Promise<ApiError> {
   return new ApiError(res.status, body.code ?? 'error', why ?? `Something went wrong (${res.status}). Try again.`)
 }
 
-async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function call<T>(path: string, init: RequestInit = {}, send: typeof fetchWithPass = fetch): Promise<T> {
   let res: Response
   try {
-    res = await fetch(`/api/v2${path}`, init)
+    res = await send(`/api/v2${path}`, init)
   } catch (e) {
-    if (init.signal?.aborted) throw e
+    if (init.signal?.aborted || e instanceof ApiError) throw e
     throw new ApiError(0, 'unreachable', "Couldn't reach the server. Try again.")
   }
   if (!res.ok) throw await problem(res)
@@ -125,7 +153,9 @@ export const getPhoto = (id: string, signal?: AbortSignal) => call<PhotoDetail>(
 export const listCats = async (signal?: AbortSignal) => (await call<{ items: Cat[] }>('/cats', { signal })).items
 export const getCat = (slug: string, signal?: AbortSignal) => call<Cat>(`/cats/${encodeURIComponent(slug)}`, { signal })
 
-// ── the owner's side ────────────────────────────────────────────────────────
+export const getAccess = (userId: string) => call<Access>(`/access/${userId}`)
+
+// ── with a pass ────────────────────────────────────────────────────────
 
 /** Goes up with every change made here, so pages that stay open in the background load again. */
 export const changes = ref(0)
@@ -166,20 +196,21 @@ const json = (method: string, body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 })
 
-async function write<T>(path: string, init: RequestInit): Promise<T> {
+/** fetch() with the upload pass, and with a new one if that ran out. */
+export async function fetchWithPass(url: string, init: RequestInit = {}): Promise<Response> {
   const send = async () => {
     const headers = new Headers(init.headers)
     headers.set('Authorization', `Bearer ${await currentPass()}`)
-    return call<T>(path, { ...init, headers })
+    return fetch(url, { ...init, headers })
   }
-  let done: T
-  try {
-    done = await send()
-  } catch (e) {
-    if (!(e instanceof ApiError && e.code === 'unauthenticated')) throw e
-    pass = null // it ran out
-    done = await send()
-  }
+  const res = await send()
+  if (res.status !== 401) return res
+  pass = null
+  return send()
+}
+
+async function write<T>(path: string, init: RequestInit): Promise<T> {
+  const done = await call<T>(path, init, fetchWithPass)
   changes.value++
   return done
 }
@@ -201,3 +232,14 @@ export const deletePhoto = (id: number) => write<void>(`/photos/${id}`, { method
 export const addCat = (cat: CatEdit) => write<Cat>('/cats', json('POST', cat))
 export const editCat = (slug: string, edit: CatEdit) => write<Cat>(`/cats/${encodeURIComponent(slug)}`, json('PATCH', edit))
 export const deleteCat = (slug: string) => write<void>(`/cats/${encodeURIComponent(slug)}`, { method: 'DELETE' })
+
+// ── people and comments ─────────────────────────────────────────────────────
+
+export const listPeople = async (signal?: AbortSignal) => (await call<{ items: Person[] }>('/people', { signal }, fetchWithPass)).items
+export const savePerson = (id: string, person: PersonEdit) => call<Person>(`/people/${id}`, json('PUT', person), fetchWithPass)
+/** Someone else's comment, as a moderator. */
+export const removeComment = (id: number) => call<void>(`/comments/${id}`, { method: 'DELETE' }, fetchWithPass)
+
+// doomtp-bot's public Twitch profiles.
+const lookup = twitchUserLookup('https://dtp.vexoul.net/api/v2/twitch/users')
+export const findTwitchUser = (login: string) => lookup({ login: login.trim().replace(/^@/, '').toLowerCase() })

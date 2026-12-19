@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// The owner's dialog for one photo: text, day, cats, whose portrait it is, and deleting it.
+// The dialog for one photo: text, day, cats, whose portrait it is, and deleting it.
 import { VxButton, VxCallout, VxConfirm, VxDateInput, VxDialog, VxField, VxTextarea } from '@vex/ui'
 import { isoDate, useResource, useToast } from '@vex/ui/utils'
 import { ref, watch } from 'vue'
+import { can } from '@/lib/access'
 import { deletePhoto, editCat, editPhoto, listCats, type CatRef, type Photo } from '@/lib/api'
 import CatPicker from './CatPicker.vue'
 
@@ -74,7 +75,7 @@ async function remove() {
       <VxField v-slot="{ id }" label="Text"><VxTextarea :id="id" v-model="text" :rows="3" maxlength="2000" /></VxField>
       <VxField v-slot="{ id }" label="Date"><VxDateInput :id="id" v-model="day" required :max="isoDate(new Date())" @invalid-change="badDay = $event" /></VxField>
       <VxField v-slot="{ id }" label="Cats"><CatPicker :id="id" v-model="tagged" :cats="cats.data.value ?? photo.cats" /></VxField>
-      <div v-if="photo.cats.length" class="row">
+      <div v-if="can.cats && photo.cats.length" class="row">
         <VxButton v-for="c in photo.cats" :key="c.id" size="sm" :disabled="busy" @click="portrait(c)">Use as {{ c.name }}'s portrait</VxButton>
       </div>
     </form>

@@ -9,7 +9,7 @@ import CatPortrait from '@/components/CatPortrait.vue'
 import PhotoAlbum from '@/components/PhotoAlbum.vue'
 import { showBorn } from '@/lib/album'
 import { ApiError, getCat, type Cat } from '@/lib/api'
-import { isOwner } from '@/lib/session'
+import { can } from '@/lib/access'
 import NotFoundPage from './NotFoundPage.vue'
 
 const props = defineProps<{ slug: string }>()
@@ -31,14 +31,14 @@ const saved = (c: Cat) => (c.slug === props.slug ? reload() : router.replace(`/c
         <div class="face"><CatPortrait :cat="data" /></div>
         <div class="about">
           <VxPageHead :title="data.name">
-            <template v-if="isOwner" #actions><VxButton @click="editing = true">Edit</VxButton></template>
+            <template v-if="can.cats" #actions><VxButton @click="editing = true">Edit</VxButton></template>
             <template v-if="data.born" #default>{{ data.age }} old, born {{ showBorn(data.born) }}</template>
           </VxPageHead>
           <p v-if="data.description" class="prose">{{ data.description }}</p>
         </div>
       </div>
       <PhotoAlbum view="newest" :cats="[data.slug]" />
-      <CatEditor v-if="isOwner" v-model:open="editing" :cat="data" @saved="saved" @deleted="router.replace('/cats')" />
+      <CatEditor v-if="can.cats" v-model:open="editing" :cat="data" @saved="saved" @deleted="router.replace('/cats')" />
     </template>
   </VxLoadState>
 </template>

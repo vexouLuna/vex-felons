@@ -4,7 +4,8 @@ import { VxIcon, VxLikeButton } from '@vex/ui'
 import { computed } from 'vue'
 import { describe, names, showDay } from '@/lib/album'
 import type { Photo } from '@/lib/api'
-import { likes, social } from '@/lib/session'
+import { social } from '@/lib/access'
+import { likes } from '@/lib/session'
 
 const props = defineProps<{ photo: Photo; liked: boolean }>()
 

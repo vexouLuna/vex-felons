@@ -34,6 +34,9 @@ function localDay(day: string): Date {
 export const showDay = (day: string) => localDay(day).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })
 export const showMonth = (day: string) => localDay(day).toLocaleDateString('en', { year: 'numeric', month: 'long' })
 
+/** The day an ISO 8601 moment falls on here. */
+export const showUploaded = (at: string) => new Date(at).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })
+
 export interface Group {
   /** "December 2026"; empty for a sort that isn't by date. */
   title: string

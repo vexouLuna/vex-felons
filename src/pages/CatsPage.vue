@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 import CatEditor from '@/components/CatEditor.vue'
 import CatPortrait from '@/components/CatPortrait.vue'
 import { listCats } from '@/lib/api'
-import { isOwner } from '@/lib/session'
+import { can } from '@/lib/access'
 
 const router = useRouter()
 const { data: cats, error, reload } = useResource(listCats)
@@ -15,7 +15,7 @@ const adding = ref(false)
 
 <template>
   <VxPageHead title="The cats">
-    <template v-if="isOwner" #actions><VxButton @click="adding = true">Add a cat</VxButton></template>
+    <template v-if="can.cats" #actions><VxButton @click="adding = true">Add a cat</VxButton></template>
   </VxPageHead>
   <VxLoadState :data="cats" :error="error" :stale="!!cats" :loading="!cats" :empty="!cats?.length" error-title="Couldn't load the cats" empty-title="No cats yet" @retry="reload">
     <template #loading><div class="cats"><VxSkeleton v-for="i in 3" :key="i" h="240px" /></div></template>
@@ -31,7 +31,7 @@ const adding = ref(false)
       </ul>
     </template>
   </VxLoadState>
-  <CatEditor v-if="isOwner" v-model:open="adding" @saved="(c) => router.push(`/cats/${c.slug}`)" />
+  <CatEditor v-if="can.cats" v-model:open="adding" @saved="(c) => router.push(`/cats/${c.slug}`)" />
 </template>
 
 <style scoped>

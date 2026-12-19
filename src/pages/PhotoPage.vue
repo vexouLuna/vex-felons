@@ -5,9 +5,10 @@ import { useResource, useToast } from '@vex/ui/utils'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import PhotoEditor from '@/components/PhotoEditor.vue'
-import { describe, names, showDay } from '@/lib/album'
+import { describe, names, showDay, showUploaded } from '@/lib/album'
+import { can, social } from '@/lib/access'
 import { ApiError, getPhoto } from '@/lib/api'
-import { account, isOwner, likes, social } from '@/lib/session'
+import { account, likes } from '@/lib/session'
 import NotFoundPage from './NotFoundPage.vue'
 
 const props = defineProps<{ id: string }>()
@@ -57,6 +58,7 @@ onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 const editing = ref(false)
+const mayEdit = computed(() => can.value.owner || (can.value.upload && photo.value?.added_by?.id === account.user.value?.id))
 </script>
 
 <template>
@@ -74,6 +76,10 @@ const editing = ref(false)
             <VxButton :to="data.older_id ? `/p/${data.older_id}` : undefined" :disabled="!data.older_id">Older →</VxButton>
           </nav>
           <h1 class="day">{{ showDay(data.taken_on) }}</h1>
+          <p class="vx-muted uploaded">
+            Uploaded <template v-if="data.added_by">by <a :href="`https://www.twitch.tv/${data.added_by.login}`" target="_blank" rel="noopener">{{ data.added_by.display_name }}</a></template>
+            on <time :datetime="data.created_at" :title="new Date(data.created_at).toLocaleString()">{{ showUploaded(data.created_at) }}</time>
+          </p>
           <p v-if="data.text" class="prose">{{ data.text }}</p>
           <div v-if="data.cats.length" class="row" role="group" aria-label="Cats in this photo">
             <RouterLink v-for="c in data.cats" :key="c.id" :to="`/cats/${c.slug}`" class="cat"><VxChip tone="accent">{{ c.name }}</VxChip></RouterLink>
@@ -81,7 +87,7 @@ const editing = ref(false)
           <div class="row">
             <VxLikeButton v-if="social.enabled" v-model="state" what="this photo" :send="(on) => social.like(id, on)" />
             <VxButton @click="copyLink"><VxIcon name="copy" :size="16" />Copy link</VxButton>
-            <VxButton v-if="isOwner" @click="editing = true">Edit</VxButton>
+            <VxButton v-if="mayEdit" @click="editing = true">Edit</VxButton>
           </div>
           <section v-if="social.enabled" id="comments" class="comments">
             <h2>Comments</h2>
@@ -89,7 +95,7 @@ const editing = ref(false)
           </section>
         </div>
       </article>
-      <PhotoEditor v-if="isOwner" v-model:open="editing" :photo="data" @saved="reload" @deleted="router.replace('/')" />
+      <PhotoEditor v-if="mayEdit" v-model:open="editing" :photo="data" @saved="reload" @deleted="router.replace('/')" />
     </template>
   </VxLoadState>
 </template>
@@ -101,6 +107,7 @@ const editing = ref(false)
 .picture img { width: min(100%, calc((100vh - 140px) * var(--ratio))); height: auto; border-radius: var(--vx-radius); background: var(--vx-surface-2); }
 .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .day { margin: 0; font-size: 20px; }
+.uploaded { margin: -8px 0 0; font-size: var(--vx-text-sm); }
 .cat { text-decoration: none; border-radius: var(--vx-radius-sm); }
 .comments { margin-top: 8px; scroll-margin-top: 64px; }
 .comments h2 { margin: 0 0 12px; font-size: 16px; }
