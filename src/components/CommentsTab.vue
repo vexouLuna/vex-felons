@@ -9,9 +9,9 @@ import { ANYONE, listPeople, savePerson } from '@/lib/api'
 import { account } from '@/lib/session'
 
 const { show } = useToast()
-const { data: people, reload } = useResource(listPeople)
-const personOf = (c: SocialComment) => people.value?.find((p) => p.id === c.user.id)
-const mayChange = (c: SocialComment) => !!people.value && c.user.id !== account.user.value?.id && (can.value.owner || !personOf(c)?.moderate)
+const { data, reload } = useResource(listPeople)
+const personOf = (c: SocialComment) => data.value?.items.find((p) => p.id === c.user.id)
+const mayChange = (c: SocialComment) => !!data.value && !data.value.owners.some((o) => o.id === c.user.id) && c.user.id !== account.user.value?.id && (can.value.owner || !personOf(c)?.moderate)
 
 const busy = ref('')
 async function setCommenting(c: SocialComment, comment: boolean) {

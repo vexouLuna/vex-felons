@@ -1,22 +1,24 @@
 <script setup lang="ts">
 // Who may do what, besides the owner. A moderator sees it too, but can only change who may comment.
-import { timeAgo } from '@vex/platform-web'
 import { VxButton, VxCallout, VxChip, VxDialog, VxField, VxInput, VxLoadState, VxSwitch, VxTable } from '@vex/ui'
 import { useResource } from '@vex/ui/utils'
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { can } from '@/lib/access'
-import { ANYONE, currentLogin, findTwitchUser, listPeople, savePerson, type Person, type PersonEdit } from '@/lib/api'
+import { ANYONE, currentLogin, findTwitchUser, listPeople, savePerson, type Owner, type Person, type PersonEdit } from '@/lib/api'
 
-const { data: people, error, reload } = useResource(listPeople)
+type Row = Person | (Owner & { owner: true })
+
+const { data, error, reload } = useResource(listPeople)
+const people = computed(() => data.value?.items)
+const rows = computed<Row[]>(() => [...(data.value?.owners ?? []).map((o) => ({ ...o, owner: true as const })), ...(people.value ?? [])])
 const logins = reactive(new Map<string, string>())
-watch(people, (list) => {
-  for (const { id } of list ?? []) currentLogin(id).then((login) => login && logins.set(id, login), () => {}) // the kept name stays
+watch(rows, (list) => {
+  for (const { id } of list) currentLogin(id).then((login) => login && logins.set(id, login), () => {}) // the kept name stays
 })
-const nameOf = (p: Person) => logins.get(p.id) ?? p.login
+const nameOf = (p: Row) => logins.get(p.id) ?? p.login ?? p.id
 const columns = [
   { key: 'login', label: 'Who' },
   { key: 'may', label: 'May' },
-  { key: 'updated_at', label: 'Changed', nowrap: true, muted: true },
   { key: 'edit', label: '', align: 'right' as const },
 ]
 const may = (p: Person) => [p.upload && 'Upload', p.cats && 'Cats', p.moderate && 'Moderate'].filter((x): x is string => !!x)
@@ -63,18 +65,18 @@ async function save() {
       <p class="vx-muted grow">Anyone signed in can comment, and anyone can like. The people here can do more, or are blocked from commenting.</p>
       <VxButton variant="primary" @click="edit()">{{ can.owner ? 'Add someone' : 'Block someone' }}</VxButton>
     </div>
-    <VxLoadState :data="people" :error="error" :stale="!!people" :loading="!people" error-title="Couldn't load the people" @retry="reload">
-      <template #default="{ data }">
-        <VxTable :columns="columns" :rows="data" row-key="id" label="People" empty="Nobody yet.">
+    <VxLoadState :data="data" :error="error" :stale="!!data" :loading="!data" error-title="Couldn't load the people" @retry="reload">
+      <template #default>
+        <VxTable :columns="columns" :rows="rows" row-key="id" label="People">
           <template #cell-login="{ row }"><a :href="`https://www.twitch.tv/${nameOf(row)}`" target="_blank" rel="noopener" :title="`Twitch id ${row.id}`">{{ nameOf(row) }}</a></template>
           <template #cell-may="{ row }">
-            <span class="row">
+            <span v-if="'owner' in row" class="row"><VxChip>Owner</VxChip> <span class="vx-muted">Everything. Set on the server.</span></span>
+            <span v-else class="row">
               <VxChip v-for="m in may(row)" :key="m" tone="accent">{{ m }}</VxChip>
               <VxChip v-if="!row.comment" tone="bad">Can't comment</VxChip>
             </span>
           </template>
-          <template #cell-updated_at="{ row }">{{ timeAgo(row.updated_at) }}</template>
-          <template #cell-edit="{ row }"><VxButton v-if="can.owner || !row.moderate" size="sm" :aria-label="`Edit ${nameOf(row)}`" @click="edit(row)">Edit</VxButton></template>
+          <template #cell-edit="{ row }"><VxButton v-if="!('owner' in row) && (can.owner || !row.moderate)" size="sm" :aria-label="`Edit ${nameOf(row)}`" @click="edit(row)">Edit</VxButton></template>
         </VxTable>
       </template>
     </VxLoadState>
