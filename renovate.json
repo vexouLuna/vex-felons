@@ -1,0 +1,8 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>vexouLuna/conventions//renovate/default"],
+  "packageRules": [
+    { "matchUpdateTypes": ["minor", "patch"], "matchDepTypes": ["devDependencies"], "groupName": "dev dependencies (non-major)" },
+    { "matchPackageNames": ["@vex/ui", "vexouLuna/vex-ui"], "groupName": "vex packages", "description": "Tagged git releases of the shared design." }
+  ]
+}

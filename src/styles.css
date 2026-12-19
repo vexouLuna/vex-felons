@@ -1,0 +1,6 @@
+/* Site-level additions on top of @vex/ui. Keep this small; shared styles belong in the library. */
+
+.row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+/* Text as it was typed: line breaks kept, long words broken. */
+.prose { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
