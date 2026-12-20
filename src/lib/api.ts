@@ -89,9 +89,15 @@ export interface PersonEdit {
   comment: boolean
 }
 
-export interface Person extends PersonEdit {
+export interface Person extends Omit<PersonEdit, 'login'> {
   id: string
-  updated_at: string
+  login: string | null
+}
+
+/** Set on the server: may do everything, and nobody can change them. */
+export interface Owner {
+  id: string
+  login: string | null
 }
 
 /** What someone who isn't on the people list may do. */
@@ -235,7 +241,7 @@ export const deleteCat = (slug: string) => write<void>(`/cats/${encodeURICompone
 
 // ── people and comments ─────────────────────────────────────────────────────
 
-export const listPeople = async (signal?: AbortSignal) => (await call<{ items: Person[] }>('/people', { signal }, fetchWithPass)).items
+export const listPeople = (signal?: AbortSignal) => call<{ items: Person[]; owners: Owner[] }>('/people', { signal }, fetchWithPass)
 export const savePerson = (id: string, person: PersonEdit) => call<Person>(`/people/${id}`, json('PUT', person), fetchWithPass)
 /** Someone else's comment, as a moderator. */
 export const removeComment = (id: number) => call<void>(`/comments/${id}`, { method: 'DELETE' }, fetchWithPass)
