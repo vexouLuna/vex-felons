@@ -4,3 +4,9 @@
 .stack { display: flex; flex-direction: column; gap: 12px; }
 /* Text as it was typed: line breaks kept, long words broken. */
 .prose { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+/* A cat's description, from FormattedText. */
+.formatted { overflow-wrap: anywhere; }
+.formatted > * { margin: 0; }
+.formatted > * + * { margin-top: 1em; }
+.formatted ul { padding-left: 1.4em; list-style: disc; }
+.formatted a { color: var(--vx-accent); text-decoration: underline; }
