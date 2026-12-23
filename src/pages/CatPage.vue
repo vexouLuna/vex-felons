@@ -6,11 +6,11 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CatEditor from '@/components/CatEditor.vue'
 import CatPortrait from '@/components/CatPortrait.vue'
+import FormattedText from '@/components/FormattedText.vue'
 import PhotoAlbum from '@/components/PhotoAlbum.vue'
 import { showBorn } from '@/lib/album'
 import { ApiError, getCat, type Cat } from '@/lib/api'
 import { can } from '@/lib/access'
-import { FormattedText } from '@/lib/format'
 import NotFoundPage from './NotFoundPage.vue'
 
 const props = defineProps<{ slug: string }>()
