@@ -4,9 +4,20 @@
 .stack { display: flex; flex-direction: column; gap: 12px; }
 /* Text as it was typed: line breaks kept, long words broken. */
 .prose { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-/* A cat's description, from FormattedText. */
+/* A cat's description, in the editor and out of it. */
 .formatted { overflow-wrap: anywhere; }
-.formatted > * { margin: 0; }
-.formatted > * + * { margin-top: 1em; }
-.formatted ul { padding-left: 1.4em; list-style: disc; }
+.formatted :where(p, div, h1, h2, h3, ul, ol, blockquote, hr) { margin: 0; }
+/* A line left empty on purpose. */
+.formatted p:empty::before { content: '\00a0'; }
+.formatted > * + *, .formatted blockquote > * + * { margin-top: 0.8em; }
+.formatted h1 { font-size: 1.8em; }
+.formatted h2 { font-size: 1.45em; }
+.formatted h3 { font-size: 1.2em; }
+/* Over the site's own headings, which differ inside and outside a dialog. */
+.formatted.formatted :is(h1, h2, h3) { font-family: inherit; font-weight: 600; line-height: 1.25; letter-spacing: normal; text-transform: none; color: inherit; }
+.formatted :is(ul, ol) { padding-left: 1.6em; }
+.formatted ul { list-style: disc; }
+.formatted ol { list-style: decimal; }
+.formatted blockquote { padding-left: 1em; border-left: 3px solid var(--vx-line); }
+.formatted hr { border: 0; border-top: 1px solid var(--vx-line); }
 .formatted a { color: var(--vx-accent); text-decoration: underline; }

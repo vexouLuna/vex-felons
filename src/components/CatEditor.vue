@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // The dialog for a cat: a new one, or `cat` to change it.
 import { VxButton, VxCallout, VxConfirm, VxDialog, VxField, VxInput } from '@vex/ui'
-import { ref, watch } from 'vue'
+import { defineAsyncComponent, ref, watch } from 'vue'
 import { can } from '@/lib/access'
 import { addCat, deleteCat, editCat, type Cat } from '@/lib/api'
-import FormatInput from './FormatInput.vue'
+
+// The editor is bigger than the rest of the site, and few people may edit a cat.
+const FormatInput = defineAsyncComponent(() => import('./FormatInput.vue'))
 
 const props = defineProps<{ cat?: Cat }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -68,14 +70,14 @@ async function remove() {
 </script>
 
 <template>
-  <VxDialog v-model:open="open" :title="cat ? `Edit ${cat.name}` : 'Add a cat'" width="480px" :dismissable="!busy">
+  <VxDialog v-model:open="open" :title="cat ? `Edit ${cat.name}` : 'Add a cat'" width="640px" :dismissable="!busy">
     <form id="cat-form" class="stack" @submit.prevent="save">
       <VxCallout v-if="error" tone="error">{{ error }}</VxCallout>
       <VxField v-slot="{ id }" label="Name"><VxInput :id="id" v-model="name" required maxlength="60" autofocus /></VxField>
       <VxField v-slot="{ id }" label="Born" help="As much as you know: 2023-10-19, 2023-10 or 2023">
         <VxInput :id="id" v-model="born" mono placeholder="YYYY-MM-DD" pattern="\s*\d{4}(-\d{2}(-\d{2})?)?\s*" title="2023-10-19, 2023-10 or 2023" autocomplete="off" />
       </VxField>
-      <VxField v-slot="{ id }" label="Description"><FormatInput :id="id" v-model="description" :maxlength="2000" /></VxField>
+      <VxField v-slot="{ id }" label="Description"><FormatInput :id="id" v-model="description" label="Description" /></VxField>
       <VxField v-slot="{ id }" label="Address" :help="cat ? 'Links to the old address stop working when you change it.' : 'Left empty, it is made from the name.'">
         <VxInput :id="id" v-model="slug" mono placeholder="mochi" pattern="\s*[a-z0-9]+(-[a-z0-9]+)*\s*" title="Small letters, digits and single hyphens" maxlength="60" autocomplete="off" />
       </VxField>
