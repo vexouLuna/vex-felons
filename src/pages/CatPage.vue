@@ -10,6 +10,7 @@ import PhotoAlbum from '@/components/PhotoAlbum.vue'
 import { showBorn } from '@/lib/album'
 import { ApiError, getCat, type Cat } from '@/lib/api'
 import { can } from '@/lib/access'
+import { FormattedText } from '@/lib/format'
 import NotFoundPage from './NotFoundPage.vue'
 
 const props = defineProps<{ slug: string }>()
@@ -34,7 +35,7 @@ const saved = (c: Cat) => (c.slug === props.slug ? reload() : router.replace(`/c
             <template v-if="can.cats" #actions><VxButton @click="editing = true">Edit</VxButton></template>
             <template v-if="data.born" #default>{{ data.age }} old, born {{ showBorn(data.born) }}</template>
           </VxPageHead>
-          <p v-if="data.description" class="prose">{{ data.description }}</p>
+          <FormattedText v-if="data.description" :text="data.description" />
         </div>
       </div>
       <PhotoAlbum view="newest" :cats="[data.slug]" />

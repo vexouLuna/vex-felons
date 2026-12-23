@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // The dialog for a cat: a new one, or `cat` to change it.
-import { VxButton, VxCallout, VxConfirm, VxDialog, VxField, VxInput, VxTextarea } from '@vex/ui'
+import { VxButton, VxCallout, VxConfirm, VxDialog, VxField, VxInput } from '@vex/ui'
 import { ref, watch } from 'vue'
 import { can } from '@/lib/access'
 import { addCat, deleteCat, editCat, type Cat } from '@/lib/api'
+import FormatInput from './FormatInput.vue'
 
 const props = defineProps<{ cat?: Cat }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -74,7 +75,7 @@ async function remove() {
       <VxField v-slot="{ id }" label="Born" help="As much as you know: 2023-10-19, 2023-10 or 2023">
         <VxInput :id="id" v-model="born" mono placeholder="YYYY-MM-DD" pattern="\s*\d{4}(-\d{2}(-\d{2})?)?\s*" title="2023-10-19, 2023-10 or 2023" autocomplete="off" />
       </VxField>
-      <VxField v-slot="{ id }" label="Description"><VxTextarea :id="id" v-model="description" :rows="4" maxlength="2000" /></VxField>
+      <VxField v-slot="{ id }" label="Description"><FormatInput :id="id" v-model="description" :maxlength="2000" /></VxField>
       <VxField v-slot="{ id }" label="Address" :help="cat ? 'Links to the old address stop working when you change it.' : 'Left empty, it is made from the name.'">
         <VxInput :id="id" v-model="slug" mono placeholder="mochi" pattern="\s*[a-z0-9]+(-[a-z0-9]+)*\s*" title="Small letters, digits and single hyphens" maxlength="60" autocomplete="off" />
       </VxField>

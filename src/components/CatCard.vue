@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // A cat, leading to its page: a small card or, with `wide` and room for it, a panel with its description.
 import type { Cat } from '@/lib/api'
+import { FormattedText } from '@/lib/format'
 import CatPortrait from './CatPortrait.vue'
 
 defineProps<{ cat: Cat; wide?: boolean }>()
@@ -9,11 +10,11 @@ defineProps<{ cat: Cat; wide?: boolean }>()
 <template>
   <RouterLink :to="`/cats/${cat.slug}`" class="cat vx-panel" :class="{ wide }">
     <CatPortrait class="face" :cat="cat" />
-    <span class="about">
+    <div class="about">
       <span class="name">{{ cat.name }}</span>
       <span class="vx-muted small">{{ [cat.age, `${cat.photos} ${cat.photos === 1 ? 'photo' : 'photos'}`].filter(Boolean).join(' · ') }}</span>
-      <span v-if="wide && cat.description" class="description">{{ cat.description }}</span>
-    </span>
+      <FormattedText v-if="wide && cat.description" class="description" :text="cat.description" plain-links />
+    </div>
   </RouterLink>
 </template>
 
@@ -29,6 +30,6 @@ defineProps<{ cat: Cat; wide?: boolean }>()
   .wide .face { flex: none; width: 200px; height: 200px; }
   .wide .name { font-size: 24px; }
   /* The whole text is on the cat's page. */
-  .wide .description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; margin-top: 6px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+  .wide .description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; margin-top: 6px; line-height: 1.5; }
 }
 </style>
