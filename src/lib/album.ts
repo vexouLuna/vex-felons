@@ -31,11 +31,12 @@ function localDay(day: string): Date {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(y!, m! - 1, d!)
 }
-export const showDay = (day: string) => localDay(day).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })
+const FULL_DATE: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' }
+export const showDay = (day: string) => localDay(day).toLocaleDateString('en', FULL_DATE)
 export const showMonth = (day: string) => localDay(day).toLocaleDateString('en', { year: 'numeric', month: 'long' })
 
 /** The day an ISO 8601 moment falls on here. */
-export const showUploaded = (at: string) => new Date(at).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })
+export const showUploaded = (at: string) => new Date(at).toLocaleDateString('en', FULL_DATE)
 
 export interface Group {
   /** "December 2026"; empty for a sort that isn't by date. */
