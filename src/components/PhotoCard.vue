@@ -5,15 +5,15 @@ import { computed } from 'vue'
 import { describe, names, showDay } from '@/lib/album'
 import type { Photo } from '@/lib/api'
 import { social } from '@/lib/access'
-import { likes } from '@/lib/session'
+import { likeState } from '@/lib/session'
 
 const props = defineProps<{ photo: Photo; liked: boolean }>()
 
 const ratio = computed(() => props.photo.width / props.photo.height)
-const state = computed({
-  get: () => likes.get(props.photo.id) ?? { likes: props.photo.likes ?? 0, liked: props.liked },
-  set: (v) => likes.set(props.photo.id, v),
-})
+const state = likeState(
+  () => props.photo.id,
+  () => ({ likes: props.photo.likes ?? 0, liked: props.liked }),
+)
 </script>
 
 <template>

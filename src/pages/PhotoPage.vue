@@ -8,7 +8,7 @@ import PhotoEditor from '@/components/PhotoEditor.vue'
 import { describe, names, showDay, showUploaded } from '@/lib/album'
 import { can, social } from '@/lib/access'
 import { ApiError, getPhoto } from '@/lib/api'
-import { account, likes } from '@/lib/session'
+import { account, likes, likeState } from '@/lib/session'
 import NotFoundPage from './NotFoundPage.vue'
 
 const props = defineProps<{ id: string }>()
@@ -33,10 +33,10 @@ watch(
   },
   { immediate: true },
 )
-const state = computed({
-  get: () => likes.get(Number(props.id)) ?? { likes: photo.value?.likes ?? 0, liked: false },
-  set: (v) => likes.set(Number(props.id), v),
-})
+const state = likeState(
+  () => Number(props.id),
+  () => ({ likes: photo.value?.likes ?? 0, liked: false }),
+)
 
 async function copyLink() {
   try {
