@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A cat, leading to its page: a small card or, with `wide` and room for it, a panel with its description.
 import type { Cat } from '@/lib/api'
-import { FormattedText } from '@/lib/format'
 import CatPortrait from './CatPortrait.vue'
+import FormattedText from './FormattedText.vue'
 
 defineProps<{ cat: Cat; wide?: boolean }>()
 </script>
@@ -32,4 +32,6 @@ defineProps<{ cat: Cat; wide?: boolean }>()
   /* The whole text is on the cat's page. */
   .wide .description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; margin-top: 6px; line-height: 1.5; }
 }
+/* Headings no bigger than the cat's name. */
+.description :deep(:is(h1, h2, h3)) { font-size: 1.15em; }
 </style>

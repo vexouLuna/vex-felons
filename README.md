@@ -27,8 +27,8 @@ The site is static. Its data comes from two services:
 vex-gallery says what the signed-in user may do (`/api/v2/access/<id>`), which decides the buttons they see, and checks
 it again on every change.
 
-A cat's description can have `**bold**`, `*italic*`, `[links](https://…)` and lists (`- ` at the start of a line). The
-editor has buttons for them and a preview. `src/lib/format.ts` draws them; vex-gallery takes them out for link previews.
+A cat's description is HTML from the editor in `FormatInput.vue`: headings, colors, lists, quotes, lines, links and so on.
+`src/lib/format.ts` has the list of what is allowed; everything else is taken out before it is saved and before it is shown.
 
 ## Developing
 
